@@ -1,4 +1,4 @@
-# 🧠 Primers Vault
+# Primers Vault
 
 **Zero-knowledge encrypted knowledge & password vault for hackers / devs.**
 
