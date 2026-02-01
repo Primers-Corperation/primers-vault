@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { VaultProvider, useVault } from './context/VaultContext';
 import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
