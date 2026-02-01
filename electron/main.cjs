@@ -1,21 +1,23 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
 
-// Handle creating/removing shortcuts on Windows when installing/uninstalling.
-if (require('electron-squirrel-startup')) {
-    app.quit();
-}
-
 let mainWindow;
 
 function createWindow() {
+    const isDev = process.env.IS_DEV === 'true';
+
+    // Determine icon path based on environment
+    const iconPath = isDev
+        ? path.join(__dirname, '../public/icon.png')
+        : path.join(__dirname, '../dist/icon.png');
+
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
         minWidth: 900,
         minHeight: 600,
         backgroundColor: '#0f1115', // Match app background
-        titleBarStyle: 'hidden', // Custom title bar style if we wanted (keeping standard for now but dark)
+        titleBarStyle: 'hidden',
         titleBarOverlay: {
             color: '#0f1115',
             symbolColor: '#ffffff',
@@ -23,11 +25,11 @@ function createWindow() {
         },
         webPreferences: {
             nodeIntegration: true,
-            contextIsolation: false, // For local file access if needed later (simplified for now)
+            contextIsolation: false,
             devTools: true
         },
-        show: false, // Don't show until ready-to-show
-        icon: path.join(__dirname, '../public/icon.png') // We'll need an icon later
+        show: false,
+        icon: iconPath
     });
 
     // Load the index.html of the app.
