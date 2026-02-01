@@ -1,0 +1,234 @@
+import { useState } from 'react';
+import { useVault } from '../context/VaultContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    Search, Plus, LogOut, Copy, Eye, EyeOff,
+    Key, FileText, Code, Database, Trash2
+} from 'lucide-react';
+
+export default function Dashboard() {
+    const { vaultData, lockVault, addItem, removeItem } = useVault();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+    // Filtered Data
+    const filteredData = vaultData.filter(item =>
+        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.username && item.username.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    const copyToClipboard = (text) => {
+        navigator.clipboard.writeText(text);
+        // Toast could go here
+    };
+
+    return (
+        <div className="min-h-screen pb-20">
+            {/* Header */}
+            <header className="sticky top-0 z-40 glass-panel border-b border-white/5 backdrop-filter backdrop-blur-xl">
+                <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2 font-bold text-lg tracking-tight">
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/20">
+                            <span className="text-white">P</span>
+                        </div>
+                        <span className="hidden sm:block">Primers Vault</span>
+                    </div>
+
+                    <div className="flex-1 max-w-md relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search vault..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full bg-black/20 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="bg-white text-black hover:bg-gray-200 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition-colors"
+                        >
+                            <Plus className="w-4 h-4" />
+                            <span className="hidden sm:inline">New Item</span>
+                        </button>
+                        <button
+                            onClick={lockVault}
+                            className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
+                            title="Lock Vault"
+                        >
+                            <LogOut className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* Main Content */}
+            <main className="max-w-6xl mx-auto px-4 py-8">
+                {vaultData.length === 0 ? (
+                    <div className="text-center py-20">
+                        <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Database className="text-gray-500 w-8 h-8" />
+                        </div>
+                        <h3 className="text-lg font-medium text-gray-300">Vault is empty</h3>
+                        <p className="text-gray-500 text-sm mt-1">Add your first encrypted item to get started.</p>
+                        <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="mt-6 text-emerald-400 hover:text-emerald-300 text-sm font-medium"
+                        >
+                            + Add Item
+                        </button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filteredData.map(item => (
+                            <VaultItem key={item.id} item={item} onDelete={removeItem} onCopy={copyToClipboard} />
+                        ))}
+                    </div>
+                )}
+            </main>
+
+            {/* Add Modal */}
+            <AnimatePresence>
+                {isAddModalOpen && (
+                    <AddItemModal onClose={() => setIsAddModalOpen(false)} onAdd={addItem} />
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
+function VaultItem({ item, onDelete, onCopy }) {
+    const [isRevealed, setIsRevealed] = useState(false);
+
+    const getIcon = (type) => {
+        switch (type) {
+            case 'note': return <FileText className="w-4 h-4 text-yellow-400" />;
+            case 'key': return <Key className="w-4 h-4 text-purple-400" />;
+            case 'code': return <Code className="w-4 h-4 text-blue-400" />;
+            default: return <Key className="w-4 h-4 text-emerald-400" />;
+        }
+    };
+
+    return (
+        <motion.div
+            layout
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="group bg-[#161b22] border border-white/5 hover:border-white/10 rounded-xl p-4 shadow-sm hover:shadow-md transition-all relative overflow-hidden"
+        >
+            <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center">
+                        {getIcon(item.type)}
+                    </div>
+                    <div>
+                        <h4 className="font-medium text-gray-200">{item.title}</h4>
+                        <p className="text-xs text-gray-500">{item.username || 'No username'}</p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => onDelete(item.id)}
+                    className="text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                    <Trash2 className="w-4 h-4" />
+                </button>
+            </div>
+
+            <div className="bg-black/30 rounded-lg p-2 font-mono text-sm text-gray-300 flex items-center justify-between group/field">
+                <span className="truncate mr-2">
+                    {item.type === 'note' ? '••••••••' : (isRevealed ? item.value : '••••••••••••')}
+                </span>
+                <div className="flex items-center gap-1 opacity-60 group-hover/field:opacity-100 transition-opacity">
+                    {item.type !== 'note' && (
+                        <button onClick={() => setIsRevealed(!isRevealed)} className="p-1 hover:text-white">
+                            {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                    )}
+                    <button onClick={() => onCopy(item.value)} className="p-1 hover:text-white">
+                        <Copy className="w-3.5 h-3.5" />
+                    </button>
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+function AddItemModal({ onClose, onAdd }) {
+    const [type, setType] = useState('password');
+    const [title, setTitle] = useState('');
+    const [username, setUsername] = useState('');
+    const [value, setValue] = useState('');
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        onAdd({ type, title, username, value });
+        onClose();
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={onClose}
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                className="w-full max-w-md bg-[#1c2128] border border-white/10 rounded-2xl p-6 relative z-10 shadow-2xl"
+            >
+                <h2 className="text-xl font-bold mb-6">New Secure Item</h2>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                        {['password', 'note', 'key'].map(t => (
+                            <button
+                                key={t}
+                                type="button"
+                                onClick={() => setType(t)}
+                                className={`px-3 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${type === t
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                                    }`}
+                            >
+                                {t}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-gray-500 mb-1">Title</label>
+                        <input required value={title} onChange={e => setTitle(e.target.value)} className="w-full" placeholder="e.g. GitHub, AWS Root" />
+                    </div>
+
+                    {type !== 'note' && (
+                        <div>
+                            <label className="block text-xs font-medium text-gray-500 mb-1">Username / ID</label>
+                            <input value={username} onChange={e => setUsername(e.target.value)} className="w-full" placeholder="jerry@example.com" />
+                        </div>
+                    )}
+
+                    <div>
+                        <label className="block text-xs font-medium text-gray-500 mb-1">
+                            {type === 'note' ? 'Secure Note' : 'Password / Key'}
+                        </label>
+                        {type === 'note' ? (
+                            <textarea required value={value} onChange={e => setValue(e.target.value)} className="w-full h-32" placeholder="Secret contents..." />
+                        ) : (
+                            <input required type="password" value={value} onChange={e => setValue(e.target.value)} className="w-full font-mono" placeholder="••••••••" />
+                        )}
+                    </div>
+
+                    <div className="flex justify-end gap-3 mt-6">
+                        <button type="button" onClick={onClose} className="px-4 py-2 hover:bg-white/5 rounded-lg text-sm text-gray-400">Cancel</button>
+                        <button type="submit" className="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium">Save to Vault</button>
+                    </div>
+                </form>
+            </motion.div>
+        </div>
+    );
+}
