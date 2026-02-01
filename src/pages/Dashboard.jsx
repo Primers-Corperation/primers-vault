@@ -3,26 +3,70 @@ import { useVault } from '../context/VaultContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, Plus, LogOut, Copy, Eye, EyeOff,
-    Key, FileText, Code, Database, Trash2, RefreshCw
+    Key, FileText, Code, Database, Trash2, RefreshCw,
+    Download, Upload, Tags
 } from 'lucide-react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { generatePassword } from '../utils/generator';
 
 export default function Dashboard() {
-    const { vaultData, lockVault, addItem, removeItem } = useVault();
+    const { vaultData, lockVault, addItem, removeItem, exportVault, importVault } = useVault();
     const [searchTerm, setSearchTerm] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [selectedTag, setSelectedTag] = useState(null);
+
+    // Get all unique tags
+    const allTags = [...new Set(vaultData.flatMap(item => item.tags || []))].sort();
 
     // Filtered Data
-    const filteredData = vaultData.filter(item =>
-        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (item.username && item.username.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    const filteredData = vaultData.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (item.username && item.username.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (item.tags && item.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())));
+
+        const matchesTag = !selectedTag || (item.tags && item.tags.includes(selectedTag));
+
+        return matchesSearch && matchesTag;
+    });
 
     const copyToClipboard = (text) => {
         navigator.clipboard.writeText(text);
         // Toast could go here
+    };
+
+    const handleExport = () => {
+        const data = exportVault();
+        if (!data) return;
+
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `primers-vault-backup-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const handleImport = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const text = await file.text();
+            const success = await importVault(text);
+            if (success) {
+                alert('Vault imported successfully! Please unlock with your password.');
+            } else {
+                alert('Import failed. Please check the file format.');
+            }
+        };
+        input.click();
     };
 
     return (
@@ -50,6 +94,20 @@ export default function Dashboard() {
 
                     <div className="flex items-center gap-3">
                         <button
+                            onClick={handleImport}
+                            className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
+                            title="Import Vault"
+                        >
+                            <Upload className="w-5 h-5" />
+                        </button>
+                        <button
+                            onClick={handleExport}
+                            className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
+                            title="Export Vault Backup"
+                        >
+                            <Download className="w-5 h-5" />
+                        </button>
+                        <button
                             onClick={() => setIsAddModalOpen(true)}
                             className="bg-white text-black hover:bg-gray-200 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition-colors"
                         >
@@ -66,6 +124,38 @@ export default function Dashboard() {
                     </div>
                 </div>
             </header>
+
+            {/* Tags Filter Bar */}
+            {allTags.length > 0 && (
+                <div className="sticky top-16 z-30 bg-[#0d1117]/95 border-b border-white/5 backdrop-blur-lg">
+                    <div className="max-w-6xl mx-auto px-4 py-3">
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                            <Tags className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                            <button
+                                onClick={() => setSelectedTag(null)}
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex-shrink-0 ${!selectedTag
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                                    }`}
+                            >
+                                All
+                            </button>
+                            {allTags.map(tag => (
+                                <button
+                                    key={tag}
+                                    onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex-shrink-0 ${selectedTag === tag
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                                        }`}
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Main Content */}
             <main className="max-w-6xl mx-auto px-4 py-8">
@@ -171,6 +261,20 @@ function VaultItem({ item, onDelete, onCopy }) {
                     </button>
                 </div>
             </div>
+
+            {/* Tags Display */}
+            {item.tags && item.tags.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                    {item.tags.map(tag => (
+                        <span
+                            key={tag}
+                            className="px-2 py-0.5 bg-white/5 text-gray-400 text-xs rounded-md"
+                        >
+                            {tag}
+                        </span>
+                    ))}
+                </div>
+            )}
         </motion.div>
     );
 }
@@ -180,6 +284,7 @@ function AddItemModal({ onClose, onAdd }) {
     const [title, setTitle] = useState('');
     const [username, setUsername] = useState('');
     const [value, setValue] = useState('');
+    const [tags, setTags] = useState('');
 
     const handleGenPassword = () => {
         const pass = generatePassword(16);
@@ -188,7 +293,8 @@ function AddItemModal({ onClose, onAdd }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        onAdd({ type, title, username, value });
+        const tagsArray = tags.split(',').map(t => t.trim()).filter(t => t);
+        onAdd({ type, title, username, value, tags: tagsArray });
         onClose();
     };
 
@@ -256,6 +362,17 @@ function AddItemModal({ onClose, onAdd }) {
                                 </button>
                             </div>
                         )}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-gray-500 mb-1">Tags (comma-separated)</label>
+                        <input
+                            value={tags}
+                            onChange={e => setTags(e.target.value)}
+                            className="w-full"
+                            placeholder="e.g. work, aws, production"
+                        />
+                        <p className="text-xs text-gray-600 mt-1">Organize items with tags for easy filtering</p>
                     </div>
 
                     <div className="flex justify-end gap-3 mt-6">

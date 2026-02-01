@@ -147,6 +147,37 @@ export const VaultProvider = ({ children }) => {
         resetTimer(); // Reset timer on activity
     };
 
+    const exportVault = () => {
+        if (!encryptedVault) return null;
+        const exportData = {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            vault: encryptedVault
+        };
+        return JSON.stringify(exportData, null, 2);
+    };
+
+    const importVault = async (importedJSON) => {
+        try {
+            const data = JSON.parse(importedJSON);
+            if (!data.vault || !data.vault.salt || !data.vault.canary) {
+                throw new Error('Invalid vault format');
+            }
+
+            // Store the imported vault
+            localStorage.setItem('primers-vault-v1', JSON.stringify(data.vault));
+            setEncryptedVault(data.vault);
+
+            // Lock the vault so user needs to unlock with password
+            lockVault();
+
+            return true;
+        } catch (e) {
+            console.error('Import failed:', e);
+            return false;
+        }
+    };
+
     return (
         <VaultContext.Provider value={{
             isUnlocked,
@@ -157,7 +188,9 @@ export const VaultProvider = ({ children }) => {
             initVault,
             addItem,
             removeItem,
-            lockVault
+            lockVault,
+            exportVault,
+            importVault
         }}>
             {children}
         </VaultContext.Provider>
