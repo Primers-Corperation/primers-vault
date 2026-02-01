@@ -2,7 +2,7 @@
 
 **Zero-knowledge encrypted knowledge & password vault for hackers / devs.**
 
-## ✨ Features
+## Features
 
 - **Zero-Knowledge Architecture:** Your password never leaves your device. Data is encrypted using AES-256-GCM with a key derived from your password via PBKDF2 (100,000 iterations).
 - **Offline-First:** All data is stored locally in your browser. No cloud servers, no tracking.
@@ -15,11 +15,11 @@
   - **Password Generator:** Built-in cryptographic strong password generator.
 - **Cross-Platform:** Web-ready and Desktop (Electron) compatible.
 
-## 🚀 Live Demo
+## Live Demo
 
 Visit the live web app: [https://jothankato05.github.io/primers-vault](https://jothankato05.github.io/primers-vault)
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Core:** React 19, Vite, Electron
 - **Crypto:** Web Crypto API (SubtleCrypto)
@@ -27,7 +27,7 @@ Visit the live web app: [https://jothankato05.github.io/primers-vault](https://j
 - **Icons:** Lucide React
 - **Animations:** Framer Motion
 
-## 📦 Getting Started
+## Getting Started
 
 ### Web Version
 1. Run `npm install`.
@@ -45,7 +45,7 @@ npm run build
 ```
 The build output will be in the `dist/` directory.
 
-## 🔐 Security Note
+## Security Note
 
 This is a local-only vault. If you clear your browser data or lose your password, **your data is unrecoverable**. There is no "Forgot Password" feature because we don't know your password.
 
@@ -54,20 +54,20 @@ This is a local-only vault. If you clear your browser data or lose your password
 - Store backups in a secure location
 - Remember your master password - it cannot be recovered
 
-## 📤 Import/Export
+## Import/Export
 
 - **Export:** Click the download icon to save your encrypted vault as JSON
 - **Import:** Click the upload icon to restore from a backup file
 - Exported data remains encrypted and requires your password to unlock
 
-## 🏷️ Tags
+## Tags
 
 Organize your secrets with tags:
 - Add tags when creating items (comma-separated)
 - Filter by clicking tags in the tag bar
 - Search includes tag names
 
-## 🌐 Deployment
+## Deployment
 
 ### GitHub Pages (Automatic)
 This repo is configured for automatic deployment to GitHub Pages. Every push to `master` triggers a deployment via GitHub Actions.
@@ -79,10 +79,10 @@ Deploy `dist/` folder to any static hosting service:
 - Cloudflare Pages
 - Firebase Hosting
 
-## 📄 License
+## License
 
 MIT License - Feel free to use and modify!
 
-## 🤝 Contributing
+## Contributing
 
 Contributions welcome! Please feel free to submit a Pull Request.
