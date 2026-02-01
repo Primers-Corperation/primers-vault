@@ -114,7 +114,7 @@ npm run electron:build
 | **GitHub Pages** | ✅ Configured | https://jothankato05.github.io/primers-vault |
 | **Source Code** | ✅ Pushed | https://github.com/Jothankato05/primers-vault |
 | **Production Build** | ✅ Generated | `dist/` directory |
-| **Desktop App** | ⚙️ Configured | Run `npm run electron:build` |
+| **Desktop App** | ✅ Built | Installer in `release/Primers Vault Setup 0.0.0.exe` |
 
 ---
 
