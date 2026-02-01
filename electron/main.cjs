@@ -33,7 +33,6 @@ function createWindow() {
     });
 
     // Load the index.html of the app.
-    const isDev = process.env.IS_DEV === 'true';
     const startUrl = isDev
         ? 'http://localhost:5173'
         : `file://${path.join(__dirname, '../dist/index.html')}`;
