@@ -1,5 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { deriveKey, decryptData, createVault, encryptData } from '../utils/crypto';
+
+const AUTO_LOCK_TIME = 5 * 60 * 1000; // 5 minutes
 
 const VaultContext = createContext();
 
@@ -14,6 +16,9 @@ export const VaultProvider = ({ children }) => {
     // Load encrypted vault from localStorage on mount
     const [encryptedVault, setEncryptedVault] = useState(null);
 
+    // Auto-lock timer
+    const [lockTimer, setLockTimer] = useState(null);
+
     useEffect(() => {
         const stored = localStorage.getItem('primers-vault-v1');
         if (stored) {
@@ -21,6 +26,43 @@ export const VaultProvider = ({ children }) => {
         }
         setIsLoading(false);
     }, []);
+
+    const lockVault = () => {
+        setVaultKey(null);
+        setVaultData([]);
+        setIsUnlocked(false);
+        if (lockTimer) clearTimeout(lockTimer);
+    };
+
+    const resetTimer = useCallback(() => {
+        if (lockTimer) clearTimeout(lockTimer);
+        if (isUnlocked) {
+            const timer = setTimeout(() => {
+                lockVault();
+            }, AUTO_LOCK_TIME);
+            setLockTimer(timer);
+        }
+    }, [isUnlocked, lockTimer]); // Added lockTimer to dependencies to ensure it's up-to-date
+
+    useEffect(() => {
+        if (!isUnlocked) {
+            if (lockTimer) clearTimeout(lockTimer); // Clear timer if vault becomes locked
+            return;
+        }
+
+        // Initial timer
+        resetTimer();
+
+        const events = ['mousemove', 'keydown', 'click', 'scroll'];
+        const handleActivity = () => resetTimer();
+
+        events.forEach(e => window.addEventListener(e, handleActivity));
+
+        return () => {
+            if (lockTimer) clearTimeout(lockTimer);
+            events.forEach(e => window.removeEventListener(e, handleActivity));
+        };
+    }, [isUnlocked, resetTimer, lockTimer]); // Added lockTimer to dependencies for cleanup
 
     const unlockVault = async (password) => {
         if (!encryptedVault) return false;
@@ -43,6 +85,7 @@ export const VaultProvider = ({ children }) => {
             setVaultKey(key);
             setVaultData(data);
             setIsUnlocked(true);
+            resetTimer(); // Reset timer on successful unlock
             return true;
         } catch (e) {
             console.error("Unlock failed", e);
@@ -70,6 +113,7 @@ export const VaultProvider = ({ children }) => {
         setVaultKey(key);
         setVaultData([]);
         setIsUnlocked(true);
+        resetTimer(); // Reset timer on successful init
     };
 
     const addItem = async (item) => {
@@ -88,6 +132,7 @@ export const VaultProvider = ({ children }) => {
         };
         localStorage.setItem('primers-vault-v1', JSON.stringify(newVaultState));
         setEncryptedVault(newVaultState);
+        resetTimer(); // Reset timer on activity
     };
 
     const removeItem = async (id) => {
@@ -99,12 +144,7 @@ export const VaultProvider = ({ children }) => {
         const newVaultState = { ...encryptedVault, encryptedData };
         localStorage.setItem('primers-vault-v1', JSON.stringify(newVaultState));
         setEncryptedVault(newVaultState);
-    };
-
-    const lockVault = () => {
-        setVaultKey(null);
-        setVaultData([]);
-        setIsUnlocked(false);
+        resetTimer(); // Reset timer on activity
     };
 
     return (

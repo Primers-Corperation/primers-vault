@@ -3,8 +3,11 @@ import { useVault } from '../context/VaultContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, Plus, LogOut, Copy, Eye, EyeOff,
-    Key, FileText, Code, Database, Trash2
+    Key, FileText, Code, Database, Trash2, RefreshCw
 } from 'lucide-react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { generatePassword } from '../utils/generator';
 
 export default function Dashboard() {
     const { vaultData, lockVault, addItem, removeItem } = useVault();
@@ -136,16 +139,33 @@ function VaultItem({ item, onDelete, onCopy }) {
                 </button>
             </div>
 
-            <div className="bg-black/30 rounded-lg p-2 font-mono text-sm text-gray-300 flex items-center justify-between group/field">
-                <span className="truncate mr-2">
-                    {item.type === 'note' ? '••••••••' : (isRevealed ? item.value : '••••••••••••')}
-                </span>
-                <div className="flex items-center gap-1 opacity-60 group-hover/field:opacity-100 transition-opacity">
-                    {item.type !== 'note' && (
-                        <button onClick={() => setIsRevealed(!isRevealed)} className="p-1 hover:text-white">
-                            {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                    )}
+            <div className="bg-black/30 rounded-lg p-2 font-mono text-sm text-gray-300 flex flex-col group/field relative">
+                {item.type === 'note' ? (
+                    <div className="max-h-32 overflow-hidden relative">
+                        {isRevealed ? (
+                            <SyntaxHighlighter
+                                language="javascript"
+                                style={vscDarkPlus}
+                                customStyle={{ background: 'transparent', padding: '0', fontSize: '12px' }}
+                            >
+                                {item.value}
+                            </SyntaxHighlighter>
+                        ) : (
+                            <div className="text-gray-600 italic select-none">Encrypted Note Content</div>
+                        )}
+                    </div>
+                ) : (
+                    <div className="flex items-center justify-between">
+                        <span className="truncate mr-2">
+                            {isRevealed ? item.value : '••••••••••••'}
+                        </span>
+                    </div>
+                )}
+
+                <div className="absolute top-2 right-2 flex items-center gap-1 opacity-60 group-hover/field:opacity-100 transition-opacity bg-black/50 rounded backdrop-blur-sm p-1">
+                    <button onClick={() => setIsRevealed(!isRevealed)} className="p-1 hover:text-white">
+                        {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
                     <button onClick={() => onCopy(item.value)} className="p-1 hover:text-white">
                         <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -160,6 +180,11 @@ function AddItemModal({ onClose, onAdd }) {
     const [title, setTitle] = useState('');
     const [username, setUsername] = useState('');
     const [value, setValue] = useState('');
+
+    const handleGenPassword = () => {
+        const pass = generatePassword(16);
+        setValue(pass);
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -191,8 +216,8 @@ function AddItemModal({ onClose, onAdd }) {
                                 type="button"
                                 onClick={() => setType(t)}
                                 className={`px-3 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${type === t
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-white/5 text-gray-400 hover:bg-white/10'
                                     }`}
                             >
                                 {t}
@@ -219,7 +244,17 @@ function AddItemModal({ onClose, onAdd }) {
                         {type === 'note' ? (
                             <textarea required value={value} onChange={e => setValue(e.target.value)} className="w-full h-32" placeholder="Secret contents..." />
                         ) : (
-                            <input required type="password" value={value} onChange={e => setValue(e.target.value)} className="w-full font-mono" placeholder="••••••••" />
+                            <div className="relative">
+                                <input required type="password" value={value} onChange={e => setValue(e.target.value)} className="w-full font-mono pr-10" placeholder="••••••••" />
+                                <button
+                                    type="button"
+                                    onClick={handleGenPassword}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-400"
+                                    title="Generate Strong Password"
+                                >
+                                    <RefreshCw className="w-4 h-4" />
+                                </button>
+                            </div>
                         )}
                     </div>
 

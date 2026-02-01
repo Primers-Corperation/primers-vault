@@ -1,0 +1,76 @@
+
+> primers-vault@0.0.0 build
+> vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 16 modules transformed.
+Γ£ù Build failed in 223ms
+error during build:
+[vite:esbuild] Transform failed with 6 errors:
+C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:4: ERROR: The symbol "Search" has already been declared
+C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:12: ERROR: The symbol "Plus" has already been declared
+C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:18: ERROR: The symbol "LogOut" has already been declared
+C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:26: ERROR: The symbol "Copy" has already been declared
+C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:32: ERROR: The symbol "Eye" has already been declared
+...
+file: C:/Users/jerry/.gemini/antigravity/scratch/primers-vault/src/pages/Dashboard.jsx:6:4
+
+The symbol "Search" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |      ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+The symbol "Plus" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |              ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+The symbol "LogOut" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |                    ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+The symbol "Copy" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |                            ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+The symbol "Eye" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |                                  ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+The symbol "EyeOff" has already been declared
+4  |  import {
+5  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+6  |      Search, Plus, LogOut, Copy, Eye, EyeOff,
+   |                                       ^
+7  |      Key, FileText, Code, Database, Trash2, RefreshCw
+8  |  } from 'lucide-react';
+
+    at failureErrorWithLog (C:\Users\jerry\.gemini\antigravity\scratch\primers-vault\node_modules\esbuild\lib\main.js:1467:15)
+    at C:\Users\jerry\.gemini\antigravity\scratch\primers-vault\node_modules\esbuild\lib\main.js:736:50
+    at responseCallbacks.<computed> (C:\Users\jerry\.gemini\antigravity\scratch\primers-vault\node_modules\esbuild\lib\main.js:603:9)
+    at handleIncomingPacket (C:\Users\jerry\.gemini\antigravity\scratch\primers-vault\node_modules\esbuild\lib\main.js:658:12)
+    at Socket.readFromStdout (C:\Users\jerry\.gemini\antigravity\scratch\primers-vault\node_modules\esbuild\lib\main.js:581:7)
+    at Socket.emit (node:events:508:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)

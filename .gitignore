@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Electron Build Output
+release
+release/*
+*.exe
+*.dmg
+*.AppImage
+*.snap
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
