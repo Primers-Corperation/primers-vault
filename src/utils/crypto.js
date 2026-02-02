@@ -11,7 +11,7 @@ export const generateIV = () => {
 };
 
 // Derive a key from a password and salt using PBKDF2
-export const deriveKey = async (password, saltBuffer, iterations = 100000) => {
+export const deriveKey = async (password, saltBuffer, iterations = 600000) => {
   const enc = new TextEncoder();
   const keyMaterial = await window.crypto.subtle.importKey(
     "raw",

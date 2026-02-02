@@ -193,13 +193,26 @@ export const VaultProvider = ({ children }) => {
     }
 
     const wipeVault = () => {
+        // Secure Deletion Protocol: Overwrite multiple times
+        try {
+            const iterations = 10;
+            const size = localStorage.getItem('primers-vault-v1')?.length || 1024;
+
+            for (let i = 0; i < iterations; i++) {
+                const garbage = Array.from({ length: size }, () => Math.floor(Math.random() * 9)).join('');
+                localStorage.setItem('primers-vault-v1', garbage);
+            }
+        } catch (e) {
+            console.error("Secure wipe partial failure", e);
+        }
+
         localStorage.removeItem('primers-vault-v1');
         setEncryptedVault(null);
         setVaultKey(null);
         setVaultData([]);
         setIsUnlocked(false);
-        logSecurityEvent('SYSTEM_WIPE', 'Vault wiped due to security protocol violation.');
-        alert("SECURITY PROTOCOL ACTIVATED: SYSTEM WIPED DUE TO EXCESSIVE FAILED ATTEMPTS.");
+        logSecurityEvent('SYSTEM_WIPE', 'Vault securely wiped and overwritten 10x due to security protocol violation.');
+        alert("SECURITY PROTOCOL ACTIVATED: SYSTEM WIPED AND OVERWRITTEN DUE TO EXCESSIVE FAILED ATTEMPTS.");
     };
 
     const addItem = async (item) => {
