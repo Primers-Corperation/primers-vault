@@ -203,6 +203,10 @@ export default function Dashboard() {
                             <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                             <span>ZERO KNOWLEDGE</span>
                         </div>
+                        <div className="hidden lg:flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-orange-500/50" />
+                            <span className="text-gray-500/50 font-bold">JAVA CORE: STANDBY</span>
+                        </div>
                     </div>
                     <button
                         onClick={() => {
