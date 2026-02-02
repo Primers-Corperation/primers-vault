@@ -85,13 +85,16 @@ export const VaultProvider = ({ children }) => {
         const DURESS_PASSWORD = "panic";
 
         if (password === DURESS_PASSWORD) {
-            console.warn("DURESS PASSWORD DETECTED. ACTIVATING DECOY MODE.");
+            console.warn("DURESS PRESSURE DETECTED. ENGAGING SILENT PROTOCOL.");
             const fakeData = [
                 { id: 'fake-1', type: 'password', title: 'Facebook', username: 'john.doe@gmail.com', value: 'summer2023!', tags: ['social'], createdAt: new Date().toISOString() },
-                { id: 'fake-2', type: 'note', title: 'Groceries', value: 'Milk, Eggs, Bread', tags: ['personal'], createdAt: new Date().toISOString() },
-                { id: 'fake-3', type: 'password', title: 'Netflix', username: 'family@shared.com', value: 'movies123', tags: ['entertainment'], createdAt: new Date().toISOString() }
+                { id: 'fake-2', type: 'note', title: 'Groceries', value: 'Milk, Eggs, Bread, Avocados', tags: ['personal'], createdAt: new Date().toISOString() },
+                { id: 'fake-3', type: 'password', title: 'Netflix', username: 'family@shared.com', value: 'movies123', tags: ['entertainment'], createdAt: new Date().toISOString() },
+                { id: 'fake-4', type: 'password', title: 'Gmail Backup', username: 'john.doe.backup@gmail.com', value: 'P@ssword123', tags: ['email'], createdAt: new Date().toISOString() },
+                { id: 'fake-5', type: 'note', title: 'Wifi Password', value: 'HomeSweetHome2024', tags: ['home'], createdAt: new Date().toISOString() },
+                { id: 'fake-6', type: 'key', title: 'Spotify API', value: 'c4e3f2d1a0b987654321', tags: ['dev'], createdAt: new Date().toISOString() }
             ];
-            setVaultKey("DECOY_KEY"); // Dummy key
+            setVaultKey("SILENT_KEY_77"); // Dummy key
             setVaultData(fakeData);
             setIsUnlocked(true);
             setIsPanicMode(true);

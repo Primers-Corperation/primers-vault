@@ -162,14 +162,7 @@ export default function Dashboard() {
 
             {/* Main Content */}
             <main className="max-w-6xl mx-auto px-4 py-8">
-                {isPanicMode && (
-                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                            <span className="text-red-400 font-mono text-sm">DECOY MODE ACTIVE</span>
-                        </div>
-                    </div>
-                )}
+
 
                 {securityLog.some(log => log.type === 'AUTH_FAILURE' && new Date(log.timestamp) > new Date(Date.now() - 24 * 60 * 60 * 1000)) && (
                     <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4 mb-6">

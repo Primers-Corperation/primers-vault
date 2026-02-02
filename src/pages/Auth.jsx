@@ -111,7 +111,10 @@ export default function Auth() {
                             className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-medium py-3 rounded-lg shadow-lg shadow-green-900/20 transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? (
-                                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                <div className="flex items-center gap-2">
+                                    <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    <span className="text-sm">Calculating 600k Rounds...</span>
+                                </div>
                             ) : (
                                 <>
                                     {hasVault ? 'Decrypt Vault' : 'Initialize System'}
