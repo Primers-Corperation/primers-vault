@@ -188,30 +188,26 @@ export default function Dashboard() {
                 )}
 
                 {safeVaultData.length === 0 ? (
-
-                    {
-                        safeVaultData.length === 0 ? (
-                            <div className="text-center py-20">
-                                <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <Database className="text-gray-500 w-8 h-8" />
-                                </div>
-                                <h3 className="text-lg font-medium text-gray-300">Vault is empty</h3>
-                                <p className="text-gray-500 text-sm mt-1">Add your first encrypted item to get started.</p>
-                                <button
-                                    onClick={() => setIsAddModalOpen(true)}
-                                    className="mt-6 text-emerald-400 hover:text-emerald-300 text-sm font-medium"
-                                >
-                                    + Add Item
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {filteredData.map(item => (
-                                    <VaultItem key={item.id} item={item} onDelete={removeItem} onCopy={copyToClipboard} />
-                                ))}
-                            </div>
-                        )
-                    }
+                    <div className="text-center py-20">
+                        <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Database className="text-gray-500 w-8 h-8" />
+                        </div>
+                        <h3 className="text-lg font-medium text-gray-300">Vault is empty</h3>
+                        <p className="text-gray-500 text-sm mt-1">Add your first encrypted item to get started.</p>
+                        <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="mt-6 text-emerald-400 hover:text-emerald-300 text-sm font-medium"
+                        >
+                            + Add Item
+                        </button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filteredData.map(item => (
+                            <VaultItem key={item.id} item={item} onDelete={removeItem} onCopy={copyToClipboard} />
+                        ))}
+                    </div>
+                )}
                 {/* Security Footer */}
                 <div className="mt-12 border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-mono">
                     <div className="flex items-center gap-4">
