@@ -47,16 +47,23 @@ public class VaultCore {
         try {
             switch (command) {
                 case "encrypt":
-                    if (args.length < 3) throw new IllegalArgumentException("Usage: encrypt <password> <data>");
+                    if (args.length < 3)
+                        throw new IllegalArgumentException("Usage: encrypt <password> <data>");
                     performEncrypt(args[1], args[2]);
                     break;
                 case "decrypt":
-                    if (args.length < 3) throw new IllegalArgumentException("Usage: decrypt <password> <encryptedString>");
+                    if (args.length < 3)
+                        throw new IllegalArgumentException("Usage: decrypt <password> <encryptedString>");
                     performDecrypt(args[1], args[2]);
                     break;
                 case "verify":
-                     System.out.println("[JAVA-CORE] Integrity Verified. System Stable.");
-                     break;
+                    if (selfTest()) {
+                        System.out.println("[JAVA-CORE] Integrity Verified. AES-GCM Engine Operational.");
+                    } else {
+                        System.err.println("[JAVA-CORE] SELF-TEST FAILED. CRYPTO ENGINE UNSTABLE.");
+                        System.exit(1);
+                    }
+                    break;
                 default:
                     System.out.println("Unknown command: " + command);
             }
@@ -64,6 +71,41 @@ public class VaultCore {
             System.err.println("[CRITICAL ERROR] Core Failure: " + e.getMessage());
             e.printStackTrace();
             System.exit(1);
+        }
+    }
+
+    /**
+     * Runs a complete encryption-decryption cycle in memory to verify algorithm
+     * correctness.
+     */
+    private static boolean selfTest() {
+        try {
+            String testPayload = "PRIMERS_VAULT_INTEGRITY_CHECK_" + System.currentTimeMillis();
+            String password = "TEST_PASSWORD_123";
+
+            // 1. Encrypt
+            byte[] salt = new byte[SALT_LENGTH];
+            new SecureRandom().nextBytes(salt);
+            SecretKey key = deriveKey(password, salt);
+            byte[] iv = new byte[GCM_IV_LENGTH];
+            new SecureRandom().nextBytes(iv);
+
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+            cipher.init(Cipher.ENCRYPT_MODE, key, spec);
+            byte[] ciphertext = cipher.doFinal(testPayload.getBytes(StandardCharsets.UTF_8));
+
+            // 2. Decrypt
+            Cipher decryptCipher = Cipher.getInstance("AES/GCM/NoPadding");
+            decryptCipher.init(Cipher.DECRYPT_MODE, key, spec);
+            byte[] plaintext = decryptCipher.doFinal(ciphertext);
+
+            String result = new String(plaintext, StandardCharsets.UTF_8);
+            return result.equals(testPayload);
+
+        } catch (Exception e) {
+            System.err.println("Self-Test Exception: " + e.getMessage());
+            return false;
         }
     }
 
@@ -91,7 +133,8 @@ public class VaultCore {
 
     private static void performDecrypt(String password, String combined) throws Exception {
         String[] parts = combined.split(":");
-        if (parts.length != 3) throw new IllegalArgumentException("Invalid encrypted format");
+        if (parts.length != 3)
+            throw new IllegalArgumentException("Invalid encrypted format");
 
         byte[] salt = Base64.getDecoder().decode(parts[0]);
         byte[] iv = Base64.getDecoder().decode(parts[1]);

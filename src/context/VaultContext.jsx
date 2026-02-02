@@ -166,6 +166,11 @@ export const VaultProvider = ({ children }) => {
     };
 
     const initVault = async (password) => {
+        // Core Security Policy: Strength Check
+        if (!password || password.length < 12) {
+            throw new Error("Weak Password: Master key must be at least 12 characters to ensure 256-bit entropy.");
+        }
+
         // Generate new salt, key, and canary
         const { salt, canary, iterations } = await createVault(password);
         const key = await deriveKey(password, salt, iterations);
