@@ -56,6 +56,11 @@ public class VaultCore {
                         throw new IllegalArgumentException("Usage: decrypt <password> <encryptedString>");
                     performDecrypt(args[1], args[2]);
                     break;
+                case "shred":
+                    if (args.length < 2)
+                        throw new IllegalArgumentException("Usage: shred <filepath>");
+                    secureShred(args[1]);
+                    break;
                 case "verify":
                     if (selfTest()) {
                         System.out.println("[JAVA-CORE] Integrity Verified. AES-GCM Engine Operational.");
@@ -72,6 +77,36 @@ public class VaultCore {
             e.printStackTrace();
             System.exit(1);
         }
+    }
+
+    /**
+     * DoD 5220.22-M Style Secure Delete (3-Pass)
+     */
+    private static void secureShred(String filepath) throws Exception {
+        java.nio.file.Path path = java.nio.file.Paths.get(filepath);
+        if (!java.nio.file.Files.exists(path)) {
+            System.err.println("File not found: " + filepath);
+            return;
+        }
+
+        long size = java.nio.file.Files.size(path);
+
+        // Pass 1: All Zeros
+        java.nio.file.Files.write(path, new byte[(int) size], java.nio.file.StandardOpenOption.WRITE);
+
+        // Pass 2: All Ones
+        byte[] ones = new byte[(int) size];
+        java.util.Arrays.fill(ones, (byte) 0xFF);
+        java.nio.file.Files.write(path, ones, java.nio.file.StandardOpenOption.WRITE);
+
+        // Pass 3: Random
+        byte[] random = new byte[(int) size];
+        new SecureRandom().nextBytes(random);
+        java.nio.file.Files.write(path, random, java.nio.file.StandardOpenOption.WRITE);
+
+        // Final: Delete
+        java.nio.file.Files.delete(path);
+        System.out.println("SECURE SHRED COMPLETE: " + filepath);
     }
 
     /**
