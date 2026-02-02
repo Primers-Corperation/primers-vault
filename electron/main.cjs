@@ -1,6 +1,6 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
-const { initJavaCore } = require('./java-bridge');
+const { initJavaCore } = require('./java-bridge.cjs');
 
 let mainWindow;
 
