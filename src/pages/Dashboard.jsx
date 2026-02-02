@@ -11,16 +11,19 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { generatePassword } from '../utils/generator';
 
 export default function Dashboard() {
-    const { vaultData, lockVault, addItem, removeItem, exportVault, importVault } = useVault();
+    const { vaultData, lockVault, addItem, removeItem, exportVault, importVault, isPanicMode } = useVault();
     const [searchTerm, setSearchTerm] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [selectedTag, setSelectedTag] = useState(null);
 
+    // Defensive: Ensure vaultData is array
+    const safeVaultData = Array.isArray(vaultData) ? vaultData : [];
+
     // Get all unique tags
-    const allTags = [...new Set(vaultData.flatMap(item => item.tags || []))].sort();
+    const allTags = [...new Set(safeVaultData.flatMap(item => item.tags || []))].sort();
 
     // Filtered Data
-    const filteredData = vaultData.filter(item => {
+    const filteredData = safeVaultData.filter(item => {
         const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (item.username && item.username.toLowerCase().includes(searchTerm.toLowerCase())) ||
             (item.tags && item.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())));
@@ -109,7 +112,7 @@ export default function Dashboard() {
                         </button>
                         <button
                             onClick={() => setIsAddModalOpen(true)}
-                            className="bg-white text-black hover:bg-gray-200 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition-colors"
+                            className="bg-white text-black hover:bg-gray-200 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition-colors shadow-lg shadow-white/10"
                         >
                             <Plus className="w-4 h-4" />
                             <span className="hidden sm:inline">New Item</span>
@@ -159,7 +162,16 @@ export default function Dashboard() {
 
             {/* Main Content */}
             <main className="max-w-6xl mx-auto px-4 py-8">
-                {vaultData.length === 0 ? (
+                {isPanicMode && (
+                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                            <span className="text-red-400 font-mono text-sm">DECOY MODE ACTIVE</span>
+                        </div>
+                    </div>
+                )}
+
+                {safeVaultData.length === 0 ? (
                     <div className="text-center py-20">
                         <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Database className="text-gray-500 w-8 h-8" />
@@ -180,15 +192,43 @@ export default function Dashboard() {
                         ))}
                     </div>
                 )}
-            </main>
-
-            {/* Add Modal */}
-            <AnimatePresence>
-                {isAddModalOpen && (
-                    <AddItemModal onClose={() => setIsAddModalOpen(false)} onAdd={addItem} />
-                )}
-            </AnimatePresence>
         </div>
+    )
+}
+
+{/* Security Footer */ }
+<div className="mt-12 border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-mono">
+    <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>AES-256-GCM ENCRYPTED</span>
+        </div>
+        <div className="hidden sm:flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+            <span>ZERO KNOWLEDGE</span>
+        </div>
+    </div>
+    <button
+        onClick={() => {
+            if (window.confirm("CONFIRM PANIC: This will instantly lock the vault and clear clipboard.")) {
+                navigator.clipboard.writeText("");
+                lockVault();
+            }
+        }}
+        className="text-red-900 hover:text-red-500 transition-colors uppercase tracking-wider hover:bg-red-500/10 px-3 py-1 rounded"
+    >
+        Panic Lock
+    </button>
+</div>
+            </main >
+
+    {/* Add Modal */ }
+    < AnimatePresence >
+    { isAddModalOpen && (
+        <AddItemModal onClose={() => setIsAddModalOpen(false)} onAdd={addItem} />
+    )}
+            </AnimatePresence >
+        </div >
     );
 }
 

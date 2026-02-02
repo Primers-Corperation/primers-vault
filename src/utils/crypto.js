@@ -11,7 +11,7 @@ export const generateIV = () => {
 };
 
 // Derive a key from a password and salt using PBKDF2
-export const deriveKey = async (password, saltBuffer) => {
+export const deriveKey = async (password, saltBuffer, iterations = 100000) => {
   const enc = new TextEncoder();
   const keyMaterial = await window.crypto.subtle.importKey(
     "raw",
@@ -25,7 +25,7 @@ export const deriveKey = async (password, saltBuffer) => {
     {
       name: "PBKDF2",
       salt: new Uint8Array(saltBuffer),
-      iterations: 100000,
+      iterations: iterations,
       hash: "SHA-256",
     },
     keyMaterial,
@@ -34,6 +34,8 @@ export const deriveKey = async (password, saltBuffer) => {
     ["encrypt", "decrypt"]
   );
 };
+
+// ... (encryptData and decryptData remain unchanged) ...
 
 // Encrypt data (object or string)
 export const encryptData = async (data, key) => {
@@ -81,14 +83,16 @@ export const decryptData = async (encryptedData, key) => {
 
 // Helper to check if a password unlocks the vault (by attempting to decrypt a canary value)
 export const createVault = async (password) => {
+  const iterations = 600000; // NIST recommendation
   const salt = generateSalt();
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(password, salt, iterations);
   const canary = "PRIMERS_VAULT_OK";
   const encryptedCanary = await encryptData(canary, key);
-  
+
   return {
     salt: Array.from(salt),
-    canary: encryptedCanary, 
+    iterations,
+    canary: encryptedCanary,
     data: [] // Initial empty data
   };
 };

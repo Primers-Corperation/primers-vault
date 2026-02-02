@@ -24,8 +24,9 @@ function createWindow() {
             height: 30
         },
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false,
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: true,
             devTools: true
         },
         show: false,

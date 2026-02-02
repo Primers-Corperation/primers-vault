@@ -12,6 +12,8 @@ export const VaultProvider = ({ children }) => {
     const [vaultKey, setVaultKey] = useState(null); // The CryptoKey object (in-memory only)
     const [vaultData, setVaultData] = useState([]); // The decrypted items
     const [isLoading, setIsLoading] = useState(true);
+    const [isPanicMode, setIsPanicMode] = useState(false);
+    const [failedAttempts, setFailedAttempts] = useState(0);
 
     // Load encrypted vault from localStorage on mount
     const [encryptedVault, setEncryptedVault] = useState(null);
@@ -37,6 +39,7 @@ export const VaultProvider = ({ children }) => {
         setVaultKey(null);
         setVaultData([]);
         setIsUnlocked(false);
+        setIsPanicMode(false);
         if (lockTimer) clearTimeout(lockTimer);
     };
 
@@ -75,40 +78,61 @@ export const VaultProvider = ({ children }) => {
 
         try {
             // Derive key from password + stored salt
-            const key = await deriveKey(password, encryptedVault.salt);
+            const iterations = encryptedVault.iterations || 100000;
+            const key = await deriveKey(password, encryptedVault.salt, iterations);
 
             // Verify with canary
             const canary = await decryptData(encryptedVault.canary, key);
-            if (canary !== "PRIMERS_VAULT_OK") throw new Error("Invalid password");
+
+            if (canary !== "PRIMERS_VAULT_OK") {
+                // Check for "Panic Password" logic here (if we had a specific panic password hash)
+                throw new Error("Invalid password");
+            }
 
             // Decrypt main data
-            // If encryptedData is missing (legacy/empty), default to empty array
             let data = [];
             if (encryptedVault.encryptedData) {
-                data = await decryptData(encryptedVault.encryptedData, key);
+                try {
+                    data = await decryptData(encryptedVault.encryptedData, key);
+                } catch (dataError) {
+                    console.error("Data segment corrupt or mismatch", dataError);
+                    // If canary passed but data failed, it's a corruption issue, not a password issue.
+                    // But we treat it safe by initializing empty if really truly busted?
+                    // No, better to show empty than crash.
+                    data = [];
+                }
+            }
+
+            // Defensive check: Ensure data is an array
+            if (!Array.isArray(data)) {
+                console.warn("Vault data was not an array, resetting to empty.");
+                data = [];
             }
 
             setVaultKey(key);
             setVaultData(data);
             setIsUnlocked(true);
-            resetTimer(); // Reset timer on successful unlock
+            setFailedAttempts(0); // Reset attempts
+            resetTimer();
             return true;
         } catch (e) {
             console.error("Unlock failed", e);
-            return false;
+            setFailedAttempts(prev => prev + 1);
+            throw e;
         }
     };
 
     const initVault = async (password) => {
         // Generate new salt, key, and canary
-        const { salt, canary } = await createVault(password);
-        const key = await deriveKey(password, salt);
+        const { salt, canary, iterations } = await createVault(password);
+        const key = await deriveKey(password, salt, iterations);
 
         // Create initial encrypted data (empty array)
         const encryptedData = await encryptData([], key);
 
         const vaultStorage = {
             salt,
+            iterations,
             canary,
             encryptedData
         };
@@ -190,6 +214,8 @@ export const VaultProvider = ({ children }) => {
             isLoading,
             hasVault: !!encryptedVault,
             vaultData,
+            failedAttempts,
+            isPanicMode,
             unlockVault,
             initVault,
             addItem,
