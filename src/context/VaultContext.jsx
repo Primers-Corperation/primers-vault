@@ -42,6 +42,13 @@ export const VaultProvider = ({ children }) => {
     }, []);
 
     const lockVault = () => {
+        // Security Hygiene: Clear clipboard on lock
+        try {
+            navigator.clipboard.writeText("");
+        } catch (e) {
+            // Ignore clipboard errors if not focused
+        }
+
         setVaultKey(null);
         setVaultData([]);
         setIsUnlocked(false);
