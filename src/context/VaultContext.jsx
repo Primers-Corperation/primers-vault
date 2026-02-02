@@ -14,6 +14,8 @@ export const VaultProvider = ({ children }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [isPanicMode, setIsPanicMode] = useState(false);
     const [failedAttempts, setFailedAttempts] = useState(0);
+    const [securityLog, setSecurityLog] = useState([]); // Log of security events
+    const MAX_ATTEMPTS = 5;
 
     // Load encrypted vault from localStorage on mount
     const [encryptedVault, setEncryptedVault] = useState(null);
@@ -26,6 +28,10 @@ export const VaultProvider = ({ children }) => {
             const stored = localStorage.getItem('primers-vault-v1');
             if (stored) {
                 setEncryptedVault(JSON.parse(stored));
+            }
+            const storedLogs = localStorage.getItem('primers-vault-logs');
+            if (storedLogs) {
+                setSecurityLog(JSON.parse(storedLogs));
             }
         } catch (e) {
             console.error('Failed to load vault from storage:', e);
@@ -136,8 +142,16 @@ export const VaultProvider = ({ children }) => {
             return true;
         } catch (e) {
             console.error("Unlock failed", e);
-            setFailedAttempts(prev => prev + 1);
-            throw e;
+            const newAttempts = failedAttempts + 1;
+            setFailedAttempts(newAttempts);
+            logSecurityEvent('AUTH_FAILURE', `Failed unlock attempt (${newAttempts}/${MAX_ATTEMPTS})`);
+
+            if (newAttempts >= MAX_ATTEMPTS) {
+                wipeVault();
+                throw new Error("SECURITY BREACH DETECTED. SYSTEM WIPED.");
+            }
+
+            throw new Error(`Invalid Password. ${MAX_ATTEMPTS - newAttempts} attempts remaining before wipe.`);
         }
     };
 
@@ -162,7 +176,30 @@ export const VaultProvider = ({ children }) => {
         setVaultKey(key);
         setVaultData([]);
         setIsUnlocked(true);
+        logSecurityEvent('INIT', 'Vault initialized');
         resetTimer(); // Reset timer on successful init
+    };
+
+    const logSecurityEvent = (type, detail) => {
+        const newLog = {
+            id: crypto.randomUUID(),
+            timestamp: new Date().toISOString(),
+            type,
+            detail
+        };
+        const updatedLogs = [newLog, ...securityLog].slice(0, 50); // Keep last 50
+        setSecurityLog(updatedLogs);
+        localStorage.setItem('primers-vault-logs', JSON.stringify(updatedLogs));
+    }
+
+    const wipeVault = () => {
+        localStorage.removeItem('primers-vault-v1');
+        setEncryptedVault(null);
+        setVaultKey(null);
+        setVaultData([]);
+        setIsUnlocked(false);
+        logSecurityEvent('SYSTEM_WIPE', 'Vault wiped due to security protocol violation.');
+        alert("SECURITY PROTOCOL ACTIVATED: SYSTEM WIPED DUE TO EXCESSIVE FAILED ATTEMPTS.");
     };
 
     const addItem = async (item) => {
@@ -235,6 +272,7 @@ export const VaultProvider = ({ children }) => {
             vaultData,
             failedAttempts,
             isPanicMode,
+            securityLog,
             unlockVault,
             initVault,
             addItem,
