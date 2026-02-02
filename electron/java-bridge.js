@@ -24,8 +24,15 @@ function initJavaCore() {
 
         javaProcess.on('close', (code) => {
             if (code === 0) {
-                console.log("Java Bridge: Java Runtime detected.");
-                resolve(true);
+                // Java is present. Now check if our Heavy Core is available.
+                const corePath = path.join(__dirname, '../java-core/src/com/primers/vault/VaultCore.java');
+                if (fs.existsSync(corePath)) {
+                    console.log("Java Bridge: Runtime detected & Core Source found.");
+                    resolve(true);
+                } else {
+                    console.log("Java Bridge: Java found but Core missing.");
+                    resolve(false);
+                }
             } else {
                 resolve(false);
             }
