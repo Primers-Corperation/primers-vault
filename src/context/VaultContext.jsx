@@ -74,6 +74,25 @@ export const VaultProvider = ({ children }) => {
     }, [isUnlocked, resetTimer, lockTimer]); // Added lockTimer to dependencies for cleanup
 
     const unlockVault = async (password) => {
+        // PANIC/DECOY PROTOCOL
+        // If the user enters the specific "duress" password, we unlock a FAKE vault.
+        const DURESS_PASSWORD = "panic";
+
+        if (password === DURESS_PASSWORD) {
+            console.warn("DURESS PASSWORD DETECTED. ACTIVATING DECOY MODE.");
+            const fakeData = [
+                { id: 'fake-1', type: 'password', title: 'Facebook', username: 'john.doe@gmail.com', value: 'summer2023!', tags: ['social'], createdAt: new Date().toISOString() },
+                { id: 'fake-2', type: 'note', title: 'Groceries', value: 'Milk, Eggs, Bread', tags: ['personal'], createdAt: new Date().toISOString() },
+                { id: 'fake-3', type: 'password', title: 'Netflix', username: 'family@shared.com', value: 'movies123', tags: ['entertainment'], createdAt: new Date().toISOString() }
+            ];
+            setVaultKey("DECOY_KEY"); // Dummy key
+            setVaultData(fakeData);
+            setIsUnlocked(true);
+            setIsPanicMode(true);
+            setFailedAttempts(0);
+            return true;
+        }
+
         if (!encryptedVault) return false;
 
         try {

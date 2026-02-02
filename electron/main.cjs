@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
+const { initJavaCore } = require('./java-bridge');
 
 let mainWindow;
 
@@ -52,7 +53,13 @@ function createWindow() {
     });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+    // Initialize Java Core Bridge
+    const javaStatus = await initJavaCore();
+    if (javaStatus) {
+        console.log("Vault Core: HEAVY_MODE_ACTIVE");
+    }
+
     createWindow();
 
     app.on('activate', () => {
