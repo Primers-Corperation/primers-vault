@@ -80,9 +80,28 @@ export const VaultProvider = ({ children }) => {
 
         events.forEach(e => window.addEventListener(e, handleActivity));
 
+        // Background Stealth Lock
+        // If the user minimizes or tabs away, we lock faster than the standard idle timer.
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                // Set a rapid lock timer (10s) when hidden
+                if (lockTimer) clearTimeout(lockTimer);
+                const rapidTimer = setTimeout(() => {
+                    console.log("Background Stealth Lock Activated");
+                    lockVault();
+                }, 10000); // 10 seconds of background time allowed
+                setLockTimer(rapidTimer);
+            } else {
+                // Restored focus: Reset to standard timer
+                resetTimer();
+            }
+        };
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
         return () => {
             if (lockTimer) clearTimeout(lockTimer);
             events.forEach(e => window.removeEventListener(e, handleActivity));
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
         };
     }, [isUnlocked, resetTimer, lockTimer]); // Added lockTimer to dependencies for cleanup
 

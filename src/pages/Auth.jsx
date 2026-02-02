@@ -80,6 +80,10 @@ export default function Auth() {
                                     placeholder={hasVault ? "Master Password" : "Create Master Password"}
                                     className="w-full pl-10 pr-4 py-3 bg-black/40 border border-white/10 rounded-lg focus:border-green-500/50 focus:ring-1 focus:ring-green-500/50 transition-all text-white placeholder-gray-600"
                                     autoFocus
+                                    autoComplete="off"
+                                    autoCorrect="off"
+                                    autoCapitalize="off"
+                                    spellCheck="false"
                                 />
                             </div>
                         </div>
@@ -94,6 +98,10 @@ export default function Auth() {
                                         onChange={(e) => setConfirmPassword(e.target.value)}
                                         placeholder="Confirm Password"
                                         className="w-full pl-10 pr-4 py-3 bg-black/40 border border-white/10 rounded-lg focus:border-green-500/50 focus:ring-1 focus:ring-green-500/50 transition-all text-white placeholder-gray-600"
+                                        autoComplete="off"
+                                        autoCorrect="off"
+                                        autoCapitalize="off"
+                                        spellCheck="false"
                                     />
                                 </div>
                             </motion.div>
