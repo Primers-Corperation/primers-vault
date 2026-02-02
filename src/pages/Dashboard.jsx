@@ -192,43 +192,39 @@ export default function Dashboard() {
                         ))}
                     </div>
                 )}
-        </div>
-    )
-}
+                {/* Security Footer */}
+                <div className="mt-12 border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-mono">
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            <span>AES-256-GCM ENCRYPTED</span>
+                        </div>
+                        <div className="hidden sm:flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                            <span>ZERO KNOWLEDGE</span>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => {
+                            if (window.confirm("CONFIRM PANIC: This will instantly lock the vault and clear clipboard.")) {
+                                navigator.clipboard.writeText("");
+                                lockVault();
+                            }
+                        }}
+                        className="text-red-900 hover:text-red-500 transition-colors uppercase tracking-wider hover:bg-red-500/10 px-3 py-1 rounded"
+                    >
+                        Panic Lock
+                    </button>
+                </div>
+            </main>
 
-{/* Security Footer */ }
-<div className="mt-12 border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-mono">
-    <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>AES-256-GCM ENCRYPTED</span>
+            {/* Add Modal */}
+            <AnimatePresence>
+                {isAddModalOpen && (
+                    <AddItemModal onClose={() => setIsAddModalOpen(false)} onAdd={addItem} />
+                )}
+            </AnimatePresence>
         </div>
-        <div className="hidden sm:flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-            <span>ZERO KNOWLEDGE</span>
-        </div>
-    </div>
-    <button
-        onClick={() => {
-            if (window.confirm("CONFIRM PANIC: This will instantly lock the vault and clear clipboard.")) {
-                navigator.clipboard.writeText("");
-                lockVault();
-            }
-        }}
-        className="text-red-900 hover:text-red-500 transition-colors uppercase tracking-wider hover:bg-red-500/10 px-3 py-1 rounded"
-    >
-        Panic Lock
-    </button>
-</div>
-            </main >
-
-    {/* Add Modal */ }
-    < AnimatePresence >
-    { isAddModalOpen && (
-        <AddItemModal onClose={() => setIsAddModalOpen(false)} onAdd={addItem} />
-    )}
-            </AnimatePresence >
-        </div >
     );
 }
 
