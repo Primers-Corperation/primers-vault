@@ -20,11 +20,17 @@ export const VaultProvider = ({ children }) => {
     const [lockTimer, setLockTimer] = useState(null);
 
     useEffect(() => {
-        const stored = localStorage.getItem('primers-vault-v1');
-        if (stored) {
-            setEncryptedVault(JSON.parse(stored));
+        try {
+            const stored = localStorage.getItem('primers-vault-v1');
+            if (stored) {
+                setEncryptedVault(JSON.parse(stored));
+            }
+        } catch (e) {
+            console.error('Failed to load vault from storage:', e);
+            // Optional: localStorage.removeItem('primers-vault-v1');
+        } finally {
+            setIsLoading(false);
         }
-        setIsLoading(false);
     }, []);
 
     const lockVault = () => {
