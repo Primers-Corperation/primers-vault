@@ -1,4 +1,4 @@
-export const generatePassword = (length = 16, options = { uppercase: true, numbers: true, symbols: true }) => {
+export const generatePassword = (length = 32, options = { uppercase: true, numbers: true, symbols: true }) => {
     const charset = {
         lowercase: 'abcdefghijklmnopqrstuvwxyz',
         uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',

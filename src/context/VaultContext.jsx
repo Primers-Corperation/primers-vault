@@ -87,6 +87,18 @@ export const VaultProvider = ({ children }) => {
     }, [isUnlocked, resetTimer, lockTimer]); // Added lockTimer to dependencies for cleanup
 
     const unlockVault = async (password) => {
+        // SECURITY DELAY: Exponential Backoff
+        // 0 attempts = 0s
+        // 1 attempt = 1s
+        // 2 attempts = 2s
+        // 3 attempts = 4s
+        // 4 attempts = 8s
+        if (failedAttempts > 0) {
+            const delayMs = Math.pow(2, failedAttempts - 1) * 1000;
+            console.warn(`Security penalty active: Waiting ${delayMs}ms`);
+            await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+
         // PANIC/DECOY PROTOCOL
         // If the user enters the specific "duress" password, we unlock a FAKE vault.
         const DURESS_PASSWORD = "panic";
