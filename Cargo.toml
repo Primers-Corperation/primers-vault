@@ -1,0 +1,30 @@
+[package]
+name = "primers-vault"
+version = "2.0.0"
+edition = "2021"
+authors = ["Primers Vault <security@primers.com>"]
+description = "Heavy Industry Secure Vault written in Rust"
+
+[dependencies]
+# UI Framework (Immediate Mode - Heavy & Fast)
+eframe = "0.26"
+egui = "0.26"
+
+# Cryptography (The Standard)
+aes-gcm = "0.10"
+pbkdf2 = { version = "0.12", features = ["simple"] }
+hmac = "0.12"
+sha2 = "0.10"
+rand = { version = "0.8", features = ["std_rng"] }
+
+# Security
+zeroize = { version = "1.7", features = ["derive"] }
+secrecy = "0.8"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+base64 = "0.21"
+
+# Utils
+chrono = "0.4"

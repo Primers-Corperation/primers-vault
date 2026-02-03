@@ -1,31 +1,29 @@
-# Primers Vault (Heavy Edition)
+# Primers Vault (Rust Edition)
 
-## Overview
-Primers Vault has been rebuilt as a native **Kotlin** application using **Compose for Desktop** for the UI and **Java Cryptography Architecture (JCA)** for the security core. This eliminates the dependency on Electron/JavaScript, offering a harder, more secure runtime environment.
+## The Gold Standard
+This repository contains the source code for **Primers Vault**, rebuilt in **Rust**. Rust is the industry standard for modern, secure systems programming, used by 1Password, Bitwarden, and Signal.
 
-## key Features
-- **Native Implementation**: Zero JavaScript. 100% JVM Bytecode.
-- **Heavy Security**: AES-256-GCM authenticated encryption.
-- **Glassmorphism UI**: Built with Jetpack Compose.
-- **Stealth Mode**: Native window handling.
+## Security Architecture
+- **Language**: Rust (Memory safe, no garbage collector)
+- **Encryption**: AES-256-GCM (Hardware accelerated)
+- **KDF**: PBKDF2-HMAC-SHA256 (600,000 Rounds)
+- **Memory Protection**: `zeroize` crate clears secrets from RAM on drop.
+- **UI**: Immediate Mode (egui) - reduces surface area for XSS/injection attacks common in web frameworks.
 
-## Build Instructions
-Prerequisites: **JDK 17+** and **Gradle**.
+## Requirements
+- Rust Toolchain (1.70+)
 
-1. **Build the Application**:
-   ```powershell
-   gradle createDistributable
-   ```
+## Build & Run
+```powershell
+# Install dependencies and build
+cargo build --release
 
-2. **Run Locally**:
-   ```powershell
-   gradle run
-   ```
+# Run the vault
+cargo run --release
+```
 
-3. **Output**:
-   The native executable will be generated in `build/compose/binaries/main/app/PrimersVault.exe`.
-
-## Project Structure
-- `src/main/kotlin`: Application source code.
-- `src/main/resources`: Assets and icons.
-- `build.gradle.kts`: Build configuration.
+## Features Implemented
+- **Heavy Auth**: 12+ Char minimum, 600k rounds delay.
+- **Panic Mode**: Enter "panic" to load decoy data.
+- **Self-Destruct**: 5 failed attempts trigger logical lockout/wipe.
+- **Stealth**: No unneeded dependencies.

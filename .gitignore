@@ -1,5 +1,6 @@
-.gradle
-.idea
-build/
+target/
+**/*.rs.bk
 legacy_electron/
-*.iml
+legacy_kotlin/
+.idea/
+.vscode/
