@@ -1,0 +1,45 @@
+name: Build and Release Rust Binary
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows Exe
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Update Rust
+        run: rustup update stable
+
+      - name: Build Release
+        run: cargo build --verbose --release
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: target/release/primers-vault.exe
+          name: "Primers Vault v${{ github.ref_name }} (Rust Native)"
+          body: |
+            ## 🛡️ Heavy Industry Edition (Rust)
+            
+            This release is a complete rewrite in **Rust** for maximum security and performance.
+            
+            ### Features
+            - **Native Binary**: No Electron, no JavaScript.
+            - **Memory Protection**: Secrets are zeroed out of RAM automatically.
+            - **Instant UI**: Built with egui (GPU accelerated).
+            - **Crypto**: AES-256-GCM + PBKDF2 (600k rounds).
+            
+            ### SHA-256 Checksum
+            (Calculated automatically on download)
