@@ -250,6 +250,7 @@ impl eframe::App for VaultState {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result<()> {
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -263,4 +264,23 @@ fn main() -> eframe::Result<()> {
         native_options,
         Box::new(|_cc| Box::new(VaultState::default())),
     )
+}
+
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    // Redirect `log` messages to `console.log` and friends:
+    eframe::WebLogger::init(log::LevelFilter::Debug).ok();
+
+    let web_options = eframe::WebOptions::default();
+
+    wasm_bindgen_futures::spawn_local(async {
+        eframe::WebRunner::new()
+            .start(
+                "the_canvas_id", // this is the id of the canvas in the HTML
+                web_options,
+                Box::new(|_cc| Box::new(VaultState::default())),
+            )
+            .await
+            .expect("failed to start eframe");
+    });
 }
