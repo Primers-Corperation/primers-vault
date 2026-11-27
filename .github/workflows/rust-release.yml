@@ -31,7 +31,7 @@ jobs:
           files: target/release/primers-vault.exe
           name: "Primers Vault v${{ github.ref_name }} (Rust Native)"
           body: |
-            ## 🛡️ Heavy Industry Edition (Rust)
+            ## Heavy Industry Edition (Rust)
             
             This release is a complete rewrite in **Rust** for maximum security and performance.
             
