@@ -1,7 +1,7 @@
 # Primers Vault (Rust Edition)
 
-## The Gold Standard
-This repository contains the source code for **Primers Vault**, rebuilt in **Rust**. Rust is the industry standard for modern, secure systems programming, used by 1Password, Bitwarden, and Signal.
+## Why Rust
+This repository contains the source code for **Primers Vault**, rebuilt in **Rust** for memory safety without a garbage collector.
 
 ## Security Architecture
 - **Language**: Rust (Memory safe, no garbage collector)
